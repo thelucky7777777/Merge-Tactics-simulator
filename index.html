@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Merge Tactics Simulator · Season 9</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <header class="header">
+    <div>
+      <div class="header-title">⚔ Merge Tactics Simulator</div>
+      <div class="header-season">Clash Royale · Season 9 · May 26 2026</div>
+    </div>
+    <div class="header-right">
+      <span class="header-badge">S9 Live</span>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <nav class="tabs">
+    <button class="tab active" data-tab="setup" onclick="switchTab('setup')">⚙ Setup</button>
+    <button class="tab" data-tab="battle" onclick="switchTab('battle')">⚔ Battle</button>
+    <button class="tab" data-tab="results" onclick="switchTab('results')">🏆 Results</button>
+  </nav>
+
+  <!-- Content -->
+  <main class="content">
+
+    <!-- ═══════════ SETUP PANE ═══════════ -->
+    <div id="pane-setup" class="pane active">
+
+      <!-- Ruler selection -->
+      <section style="margin-bottom:24px">
+        <div class="section-label">Choose Rulers</div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">Player Ruler</div>
+            <div class="ruler-grid" id="player-rulers"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Opponent Ruler</div>
+            <div class="ruler-grid" id="opp-rulers"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Unit picker -->
+      <section style="margin-bottom:24px">
+        <div class="section-label">Add Troops to Board</div>
+        <div class="card">
+          <div class="picker-filters">
+            <select id="filter-trait"></select>
+            <select id="target-side">
+              <option value="player">→ Player board</option>
+              <option value="opp">→ Opponent board</option>
+            </select>
+          </div>
+          <div class="unit-roster" id="unit-roster"></div>
+        </div>
+      </section>
+
+      <!-- Hex battlefield (deploy view) -->
+      <section style="margin-bottom:24px">
+        <div class="section-label">Battlefield — Deploy Positions</div>
+        <div class="battlefield">
+          <!-- Player side -->
+          <div class="bf-label" style="color:var(--blue)">
+            Player —
+            <span id="player-ruler-label" style="color:var(--text-dim)">No ruler selected</span>
+          </div>
+          <div class="row-label">Backline (Row 3)</div>
+          <div class="hex-grid" id="player-hex-grid"></div>
+          <div class="trait-badges" id="player-traits"></div>
+
+          <hr class="bf-divider" style="margin:16px 0"/>
+
+          <!-- Opponent side -->
+          <div class="bf-label" style="color:var(--red)">
+            Opponent —
+            <span id="opp-ruler-label" style="color:var(--text-dim)">No ruler selected</span>
+          </div>
+          <div class="row-label">Frontline (Row 1)</div>
+          <div class="hex-grid" id="opp-hex-grid"></div>
+          <div class="trait-badges" id="opp-traits"></div>
+        </div>
+      </section>
+
+      <div class="action-row">
+        <button class="btn btn-gold" onclick="startBattle()">⚔ Start Battle</button>
+        <button class="btn btn-ghost" onclick="clearBoards()">Clear Boards</button>
+      </div>
+    </div>
+
+    <!-- ═══════════ BATTLE PANE ═══════════ -->
+    <div id="pane-battle" class="pane">
+
+      <!-- Live HP bars -->
+      <div class="hp-display">
+        <div class="hp-box">
+          <div class="hp-label" style="color:var(--blue)">
+            Player · <span id="player-ruler-battle" style="font-size:11px"></span>
+          </div>
+          <div class="hp-val" id="player-hp-val" style="color:var(--blue)">30</div>
+          <div class="hp-bar"><div class="hp-fill" id="player-hp-fill" style="width:100%;background:var(--blue)"></div></div>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="hp-box">
+          <div class="hp-label" style="color:var(--red)">
+            Opponent · <span id="opp-ruler-battle" style="font-size:11px"></span>
+          </div>
+          <div class="hp-val" id="opp-hp-val" style="color:var(--red)">30</div>
+          <div class="hp-bar"><div class="hp-fill" id="opp-hp-fill" style="width:100%;background:var(--red)"></div></div>
+        </div>
+      </div>
+
+      <!-- Live battlefield hex boards -->
+      <div class="two-col" style="margin-bottom:16px">
+        <div class="card">
+          <div class="card-title" style="color:var(--blue)">Player Board</div>
+          <div class="hex-grid" id="player-hex-grid-battle"></div>
+          <div class="trait-badges" id="player-traits-battle" style="margin-top:8px"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="color:var(--red)">Opponent Board</div>
+          <div class="hex-grid" id="opp-hex-grid-battle"></div>
+          <div class="trait-badges" id="opp-traits-battle" style="margin-top:8px"></div>
+        </div>
+      </div>
+
+      <!-- Combat log -->
+      <div class="section-label">Combat Log</div>
+      <div class="battle-log" id="battle-log"></div>
+
+      <div class="action-row">
+        <button class="btn btn-gold" onclick="startBattle()">↺ Restart Battle</button>
+        <button class="btn btn-ghost" onclick="switchTab('results')">→ Results</button>
+        <button class="btn btn-ghost" onclick="switchTab('setup')">← Setup</button>
+      </div>
+    </div>
+
+    <!-- ═══════════ RESULTS PANE ═══════════ -->
+    <div id="pane-results" class="pane">
+      <div class="result-banner">
+        <div class="result-winner" id="result-winner">—</div>
+        <div class="result-sub" id="result-sub">Run a battle to see results</div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="s-label">Player HP</div>
+          <div class="s-val" id="res-player-hp" style="color:var(--blue)">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="s-label">Opp HP</div>
+          <div class="s-val" id="res-opp-hp" style="color:var(--red)">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="s-label">Player Ruler</div>
+          <div class="s-val" id="res-player-ruler" style="font-size:13px;color:var(--gold)">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="s-label">Opp Ruler</div>
+          <div class="s-val" id="res-opp-ruler" style="font-size:13px;color:var(--gold)">—</div>
+        </div>
+      </div>
+
+      <div class="section-label">Surviving Units</div>
+      <div class="two-col" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-title" style="color:var(--blue)">Player survivors</div>
+          <div id="res-player-units"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="color:var(--red)">Opponent survivors</div>
+          <div id="res-opp-units"></div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="btn btn-gold" onclick="switchTab('battle');startBattle()">↺ Re-run Battle</button>
+        <button class="btn btn-ghost" onclick="switchTab('setup')">← Back to Setup</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Edit modal -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-title" id="edit-title">Edit Unit</div>
+    <div style="margin-bottom:12px">
+      <span id="edit-trait" style="font-size:12px"></span>
+      <span id="edit-stats" style="font-size:11px;color:var(--text-dim);display:block;margin-top:4px"></span>
+    </div>
+    <div class="section-label">Star Level</div>
+    <div class="star-row">
+      <button class="star-btn" onclick="setStars(1)">★<br><span style="font-size:9px">1-Star</span></button>
+      <button class="star-btn" onclick="setStars(2)">★★<br><span style="font-size:9px">2-Star</span></button>
+      <button class="star-btn" onclick="setStars(3)">★★★<br><span style="font-size:9px">3-Star</span></button>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-danger" onclick="removeUnit()">Remove</button>
+      <button class="btn btn-gold" onclick="closeEdit()">Done</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ui.js"></script>
+
+<script>
+// Wire up results ruler labels after DOM ready
+document.addEventListener('DOMContentLoaded', () => {
+  const origSelectRuler = window.selectRuler;
+  window.selectRuler = (side, id) => {
+    origSelectRuler(side, id);
+    const r = window.GameData.RULERS.find(x => x.id === id);
+    const battleEl = document.getElementById(side === 'player' ? 'player-ruler-battle' : 'opp-ruler-battle');
+    const resEl    = document.getElementById(side === 'player' ? 'res-player-ruler'  : 'res-opp-ruler');
+    if (battleEl && r) { battleEl.textContent = r.name; battleEl.style.color = r.color; }
+    if (resEl && r)    { resEl.textContent = r.name; }
+  };
+});
+</script>
+</body>
+</html>
